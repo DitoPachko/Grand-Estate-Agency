@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Estate CRM | შიდა ბაზა და მართვის სისტემა</title>
+  <style>
+    /* =====================================================================
+       GRAND ESTATE AGENCY — DESIGN TOKENS & PURE CSS (ZERO EXTERNAL DEPS)
+       ===================================================================== */
+    :root {
+      --navy: #0F1E36;
+      --navy-dark: #091324;
+      --navy-light: #1A2F52;
+      --gold: #C5A059;
+      --gold-light: #DFC286;
+      --gold-dark: #A6823D;
+      --cream: #FAF8F5;
+      --cream-alt: #F2EDE4;
+      --white: #FFFFFF;
+      --border: #E5DEC9;
+      --text-main: #182232;
+      --text-muted: #5C687A;
+      --green-bg: #DCFCE7;
+      --green-text: #166534;
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --shadow-sm: 0 1px 3px rgba(15, 30, 54, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 30, 54, 0.09);
+      --shadow-lg: 0 18px 45px rgba(9, 19, 36, 0.28);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Sylfaen", "DejaVu Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--cream-alt);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 999px;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATIONS
+       ===================================================================== */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100% - 40px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: slideIn 0.25s ease forwards;
+    }
+
+    .toast.error {
+      background: var(--red);
+      border-color: #991B1B;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       1. AUTHENTICATION SCREEN
+       ===================================================================== */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, var(--navy-light), var(--navy-dark));
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .auth-header {
+      background: var(--navy);
+      padding: 28px 24px 22px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .auth-header h1 {
+      color: var(--white);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-top: 10px;
+    }
+
+    .auth-header p {
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream-alt);
+      padding: 5px;
+      margin: 22px 24px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--navy);
+      color: var(--gold-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-form {
+      padding: 22px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-size: 14px;
+      color: var(--text-main);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: var(--white);
+    }
+
+    .error-banner {
+      background: var(--red-bg);
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy-dark);
+      box-shadow: 0 3px 10px rgba(197, 160, 89, 0.35);
+    }
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .btn-navy:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      background: var(--cream-alt);
+      border-color: var(--gold);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: var(--white);
+    }
+    .btn-danger:hover {
+      background: #B91C1C;
+    }
+
+    .admin-quick-divider {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       2. MAIN APP SHELL (SIDEBAR + WORKSPACE)
+       ===================================================================== */
+    #appShell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 265px;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(197, 160, 89, 0.25);
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+    }
+
+    .sidebar-brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 10px;
+      color: var(--gold-light);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-nav {
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+
+    .nav-item.active {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--navy-dark);
+    }
+
+    .user-box {
+      margin-bottom: 12px;
+    }
+
+    .user-box-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .role-badge.admin {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .role-badge.agent {
+      background: rgba(197, 160, 89, 0.16);
+      color: var(--navy);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--cream-alt);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .content-container {
+      padding: 24px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .page-title p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 6px;
+    }
+
+    .kpi-value.green { color: var(--green-text); }
+    .kpi-value.amber { color: var(--amber-text); }
+    .kpi-value.gold { color: var(--gold-dark); }
+
+    /* Filters Bar */
+    .filter-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-select {
+      min-width: 175px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1060px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 13px 14px;
+      border-bottom: 2px solid var(--gold);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(242, 237, 228, 0.55);
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    /* Table Badges & Links */
+    .id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream-alt);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .id-chip a {
+      color: var(--navy);
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+    }
+
+    .id-chip a:hover {
+      color: var(--gold-dark);
+    }
+
+    .copy-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 4px;
+    }
+
+    .copy-mini-btn:hover {
+      color: var(--navy);
+      background: rgba(15, 30, 54, 0.08);
+    }
+
+    .metric-pill {
+      display: inline-block;
+      background: rgba(15, 30, 54, 0.06);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .status-pill {
+      border: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .status-pill:hover {
+      transform: scale(1.03);
+    }
+
+    .status-pill.available {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .status-pill.rented {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .agent-tag {
+      display: inline-block;
+      background: rgba(197, 160, 89, 0.16);
+      color: var(--navy);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-action-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .icon-action-btn:hover {
+      background: var(--cream-alt);
+      border-color: var(--border);
+      color: var(--navy);
+    }
+
+    .icon-action-btn.delete:hover {
+      background: var(--red-bg);
+      border-color: #FCA5A5;
+      color: var(--red);
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 10px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =====================================================================
+       3. MODALS
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 19, 36, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 640px;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .modal-card.small {
+      max-width: 400px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--gold-light);
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 14px;
+    }
+
+    .price-input-group {
+      display: flex;
+    }
+
+    .price-input-group input {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+
+    .price-input-group select {
+      width: 68px;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      background: var(--cream-alt);
+      font-weight: 800;
+      text-align: center;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Mobile Drawer Backdrop */
+    #sidebarOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 19, 36, 0.6);
+      z-index: 35;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .content-container {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- =====================================================================
+       1. AUTHENTICATION SCREEN (INSTANT LOAD — ZERO SPINNERS)
+       ===================================================================== -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <!-- Custom Grand Estate Crest SVG -->
+        <svg width="52" height="56" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 3L58 13V34C58 50.5 46.8 62.2 32 67C17.2 62.2 6 50.5 6 34V13L32 3Z" fill="#091324" stroke="#C5A059" stroke-width="2.5"/>
+          <path d="M16 29L32 16L48 29" stroke="#C5A059" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="30.2" y="24" width="3.6" height="27" rx="1" fill="#C5A059"/>
+          <path d="M26 32.5C24.5 31 22.4 30.2 20.2 30.2C15.8 30.2 12.5 33.6 12.5 38C12.5 42.4 15.8 45.8 20.2 45.8C23.8 45.8 26.3 43.6 26.8 40.3H20.5" stroke="#FAF8F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M49 30.5H38.5V45.5H49M38.5 38H47" stroke="#FAF8F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>GRAND ESTATE</h1>
+        <p>შიდა CRM და ბინების ბაზა</p>
+      </div>
+
+      <!-- Login-only form (registration is admin-controlled) -->
+      <form id="authForm" class="auth-form">
+        <div id="authError" class="error-banner hidden"></div>
+
+        <div class="form-group">
+          <label for="authEmail">ელ-ფოსტა *</label>
+          <input type="email" id="authEmail" class="form-control" required placeholder="name@gmail.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="authPassword">პაროლი *</label>
+          <input type="password" id="authPassword" class="form-control" required placeholder="••••••••" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="btn btn-gold" style="width: 100%; padding: 13px;">
+          სისტემაში შესვლა
+        </button>
+
+        <!-- Quick admin login removed: real authentication handled server-side -->
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. MAIN CRM WORKSPACE
+       ===================================================================== -->
+  <div id="appShell" class="hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="hidden"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="36" height="40" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 3L58 13V34C58 50.5 46.8 62.2 32 67C17.2 62.2 6 50.5 6 34V13L32 3Z" fill="#091324" stroke="#C5A059" stroke-width="2.5"/>
+          <path d="M16 29L32 16L48 29" stroke="#C5A059" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="30.2" y="24" width="3.6" height="27" rx="1" fill="#C5A059"/>
+          <path d="M26 32.5C24.5 31 22.4 30.2 20.2 30.2C15.8 30.2 12.5 33.6 12.5 38C12.5 42.4 15.8 45.8 20.2 45.8C23.8 45.8 26.3 43.6 26.8 40.3H20.5" stroke="#FAF8F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M49 30.5H38.5V45.5H49M38.5 38H47" stroke="#FAF8F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="sidebar-brand-title">GRAND ESTATE</div>
+          <div class="sidebar-brand-sub">შიდა CRM სისტემა</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="flats">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          <span>ბინების ბაზა</span>
+        </button>
+
+        <button type="button" id="navAgentsBtn" class="nav-item hidden" data-tab="agents">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>აგენტები</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="contracts">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>ხელშეკრულებები</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-box">
+          <div id="sidebarUserName" class="user-box-name">მომხმარებელი</div>
+          <span id="sidebarRoleBadge" class="role-badge agent">აგენტი</span>
+        </div>
+        <button type="button" id="openPasswordBtn" class="btn btn-outline" style="width: 100%; margin-bottom: 8px; background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.18);">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+          </svg>
+          <span>პაროლის შეცვლა</span>
+        </button>
+        <button type="button" id="logoutBtn" class="btn btn-outline" style="width: 100%; background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.18);">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span>სისტემიდან გასვლა</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Action Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="მენიუ">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <span style="font-size: 13px; font-weight: 700; color: var(--navy);">ოფისის სამუშაო პანელი</span>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- JSON Backup Export / Import -->
+          <button type="button" id="exportJsonBtn" class="btn btn-outline" title="ბაზის სარეზერვო ასლის შენახვა კომპიუტერში">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+            </svg>
+            <span>ბაზის სარეზერვო ასლი (Export)</span>
+          </button>
+
+
+          <!-- Excel / CSV Download -->
+          <button type="button" id="exportCsvBtn" class="btn btn-navy">
+            <svg width="15" height="15" fill="none" stroke="#DFC286" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>Excel / CSV გადმოწერა</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================
+           TAB 1: FLATS DATABASE (EXCEL REPLACEMENT)
+           ================================================================= -->
+      <main id="viewFlats" class="content-container">
+        <div class="page-header">
+          <div class="page-title">
+            <h2>ბინების რეესტრი</h2>
+            <p id="flatsScopeText">თქვენ მიერ ატვირთული განცხადებების ბაზა</p>
+          </div>
+          <button type="button" id="openAddFlatBtn" class="btn btn-gold" style="padding: 12px 20px; font-size: 14px;">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ ახალი ბინის დამატება</span>
+          </button>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">სულ ბინები</div>
+            <div id="kpiTotal" class="kpi-value tabular">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">თავისუფალი</div>
+            <div id="kpiAvailable" class="kpi-value green tabular">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">გაქირავებული</div>
+            <div id="kpiRented" class="kpi-value amber tabular">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">საშუალო ფასი ($)</div>
+            <div id="kpiAvgPrice" class="kpi-value gold tabular">$0</div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" class="form-control" placeholder="ძებნა: MyHome ID, SS ID, მეპატრონე, ტელეფონი ან მისამართი..." />
+          </div>
+
+          <select id="statusFilter" class="filter-select">
+            <option value="all">ყველა სტატუსი</option>
+            <option value="თავისუფალი">თავისუფალი</option>
+            <option value="გაქირავებული">გაქირავებული</option>
+          </select>
+
+          <select id="agentFilter" class="filter-select hidden">
+            <option value="all">ყველა აგენტი</option>
+          </select>
+        </div>
+
+        <!-- High-Density Excel Replacement Table -->
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>MyHome ID</th>
+                  <th>SS.ge ID</th>
+                  <th>მეპატრონე</th>
+                  <th>ტელეფონი</th>
+                  <th>მისამართი</th>
+                  <th style="text-align: center;">ოთახები</th>
+                  <th style="text-align: center;">სართული</th>
+                  <th>ფასი</th>
+                  <th>სტატუსი</th>
+                  <th id="thAgentCol" class="hidden" style="color: var(--gold-light);">აგენტი</th>
+                  <th style="text-align: right;">მოქმედებები</th>
+                </tr>
+              </thead>
+              <tbody id="flatsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyFlatsState" class="empty-state hidden">
+            <svg width="44" height="44" fill="none" stroke="#A6823D" stroke-width="1.6" viewBox="0 0 24 24" style="margin: 0 auto;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            <h3>ბინები ვერ მოიძებნა</h3>
+            <p>დააჭირეთ „+ ახალი ბინის დამატება“ ღილაკს პირველი ჩანაწერის შესაქმნელად.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- =================================================================
+           TAB 2: ADMIN AGENTS MANAGEMENT
+           ================================================================= -->
+      <section id="viewAgents" class="content-container hidden">
+        <div class="page-header">
+          <div class="page-title">
+            <h2>აგენტები და გუნდის სტატისტიკა</h2>
+            <p>რეგისტრირებული თანამშრომლების მართვა და თითოეულის მიერ ატვირთული ბინების რაოდენობა</p>
+          </div>
+          <button type="button" id="openAddAgentBtn" class="btn btn-gold" style="padding: 12px 20px; font-size: 14px;">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ ახალი აგენტი</span>
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table style="min-width: 720px;">
+              <thead>
+                <tr>
+                  <th>სახელი და გვარი</th>
+                  <th>ტელეფონი</th>
+                  <th>ელ-ფოსტა</th>
+                  <th>პაროლი</th>
+                  <th>როლი</th>
+                  <th style="text-align: center;">ატვირთული ბინები</th>
+                  <th style="text-align: right;">მართვა</th>
+                </tr>
+              </thead>
+              <tbody id="agentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: CONTRACTS (ხელშეკრულებები)
+           ================================================================= -->
+      <section id="viewContracts" class="content-container hidden">
+        <div class="page-header">
+          <div class="page-title">
+            <h2>ხელშეკრულებები</h2>
+            <p id="contractsScopeText">თქვენ მიერ შექმნილი ხელშეკრულებების ისტორია</p>
+          </div>
+          <button type="button" id="openContractBtn" class="btn btn-gold" style="padding: 12px 20px; font-size: 14px;" onclick="if(window.openContractModal) window.openContractModal()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ ხელშეკრულების შექმნა</span>
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <select id="contractTypeFilter" class="filter-select">
+            <option value="all">ყველა ტიპი</option>
+            <option value="lease">ბინის ქირავნობა</option>
+            <option value="commission">საკომისიო ხელშეკრულება</option>
+          </select>
+          <select id="contractStatusFilter" class="filter-select">
+            <option value="all">ყველა სტატუსი</option>
+            <option value="draft">მონახაზი</option>
+            <option value="signed">ხელმოწერილი</option>
+          </select>
+          <select id="contractAgentFilter" class="filter-select hidden">
+            <option value="all">ყველა აგენტი</option>
+          </select>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table style="min-width: 980px;">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>ტიპი</th>
+                  <th>მხარეები</th>
+                  <th>ობიექტი</th>
+                  <th>თარიღი</th>
+                  <th>სტატუსი</th>
+                  <th id="thContractAgent" class="hidden" style="color: var(--gold-light);">აგენტი</th>
+                  <th style="text-align: right;">მოქმედებები</th>
+                </tr>
+              </thead>
+              <tbody id="contractsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="emptyContractsState" class="empty-state hidden">
+            <svg width="44" height="44" fill="none" stroke="#A6823D" stroke-width="1.6" viewBox="0 0 24 24" style="margin: 0 auto;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h3>ხელშეკრულებები არ არის</h3>
+            <p>დააჭირეთ „+ ხელშეკრულების შექმნა“ ღილაკს პირველი ხელშეკრულების შესაქმნელად.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: ADD / EDIT APARTMENT MODAL
+       ===================================================================== -->
+  <div id="flatModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="flatModalTitle">ახალი ბინის დამატება</h3>
+        <button type="button" id="closeFlatModalBtn" class="modal-close" aria-label="დახურვა">&times;</button>
+      </div>
+
+      <form id="flatForm" class="modal-body">
+        <input type="hidden" id="editFlatId" />
+        <div id="flatFormError" class="error-banner hidden"></div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fMyhomeId">MyHome ID</label>
+            <input type="text" id="fMyhomeId" class="form-control tabular" placeholder="მაგ: 18492014" />
+          </div>
+          <div class="form-group">
+            <label for="fSsId">SS.ge ID</label>
+            <input type="text" id="fSsId" class="form-control tabular" placeholder="მაგ: 9482710" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fLandlordName">მეპატრონის სახელი *</label>
+            <input type="text" id="fLandlordName" class="form-control" required placeholder="მაგ: ნინო კაპანაძე" />
+          </div>
+          <div class="form-group">
+            <label for="fLandlordPhone">მეპატრონის ტელეფონი *</label>
+            <input type="text" id="fLandlordPhone" class="form-control tabular" required placeholder="მაგ: 599 12 34 56" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fAddress">მისამართი / უბანი *</label>
+          <input type="text" id="fAddress" class="form-control" required placeholder="მაგ: საბურთალო, პეკინის გამზ. 14" />
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="fRooms">ოთახები / საძინებელი *</label>
+            <input type="text" id="fRooms" class="form-control tabular" required placeholder="3/2" style="text-align: center; font-weight: 700;" />
+            <span class="field-hint">ფორმატი: 3/2 (3 ოთახი, 2 საძ.)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="fFloor">სართული (სულ/სართული) *</label>
+            <input type="text" id="fFloor" class="form-control tabular" required placeholder="14/3" style="text-align: center; font-weight: 700;" />
+            <span class="field-hint">ფორმატი: 14/3 (14-დან მე-3)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="fPrice">ფასი *</label>
+            <div class="price-input-group">
+              <input type="number" id="fPrice" class="form-control tabular" required min="1" step="any" placeholder="750" style="font-weight: 700;" />
+              <select id="fCurrency">
+                <option value="$">$</option>
+                <option value="₾">₾</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fStatus">სტატუსი</label>
+            <select id="fStatus" class="form-control" style="font-weight: 700;">
+              <option value="თავისუფალი">თავისუფალი</option>
+              <option value="გაქირავებული">გაქირავებული</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fNotes">დამატებითი შენიშვნა</label>
+            <input type="text" id="fNotes" class="form-control" placeholder="მაგ: ცხოველები დაიშვება, 2 თვის წინასწარ..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelFlatModalBtn" class="btn btn-outline">გაუქმება</button>
+          <button type="submit" class="btn btn-gold">შენახვა</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CUSTOM DELETE CONFIRMATION MODAL (NO BROWSER ALERT/CONFIRM)
+       ===================================================================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card small">
+      <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--red-bg); color: var(--red); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <h3 id="confirmTitle" style="font-size: 16px; font-weight: 800; color: var(--navy);">ჩანაწერის წაშლა</h3>
+      <p id="confirmMessage" style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">დარწმუნებული ხართ, რომ გსურთ წაშლა? ეს მოქმედება შეუქცევადია.</p>
+      <div class="grid-2" style="margin-top: 18px;">
+        <button type="button" id="confirmCancelBtn" class="btn btn-outline">გაუქმება</button>
+        <button type="button" id="confirmYesBtn" class="btn btn-danger">დიახ, წაშლა</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 3: CREATE AGENT (ADMIN ONLY)
+       ===================================================================== -->
+  <div id="agentModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>ახალი აგენტის დამატება</h3>
+        <button type="button" class="modal-close" data-close-modal="agentModal" aria-label="დახურვა">&times;</button>
+      </div>
+      <form id="agentForm" class="modal-body">
+        <div id="agentFormError" class="error-banner hidden"></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="aName">სახელი და გვარი *</label>
+            <input type="text" id="aName" class="form-control" required placeholder="მაგ: გიორგი ბერიძე" />
+          </div>
+          <div class="form-group">
+            <label for="aPhone">ტელეფონი</label>
+            <input type="text" id="aPhone" class="form-control tabular" placeholder="მაგ: 599 11 22 33" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="aEmail">ელ-ფოსტა *</label>
+            <input type="email" id="aEmail" class="form-control" required placeholder="agent@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label for="aPassword">პაროლი *</label>
+            <input type="password" id="aPassword" class="form-control" required minlength="6" placeholder="მინიმუმ 6 სიმბოლო" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="agentModal">გაუქმება</button>
+          <button type="submit" class="btn btn-gold">ანგარიშის შექმნა</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: CHANGE PASSWORD
+       ===================================================================== -->
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>პაროლის შეცვლა</h3>
+        <button type="button" class="modal-close" data-close-modal="passwordModal" aria-label="დახურვა">&times;</button>
+      </div>
+      <form id="passwordForm" class="modal-body">
+        <div id="passwordFormError" class="error-banner hidden"></div>
+        <div class="form-group">
+          <label for="pCurrent">მიმდინარე პაროლი *</label>
+          <input type="password" id="pCurrent" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="pNew">ახალი პაროლი *</label>
+          <input type="password" id="pNew" class="form-control" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="pConfirm">ახალი პაროლის გამეორება *</label>
+          <input type="password" id="pConfirm" class="form-control" required minlength="6" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="passwordModal">გაუქმება</button>
+          <button type="submit" class="btn btn-gold">შენახვა</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: CONTRACT BUILDER + E-SIGNATURE
+       ===================================================================== -->
+  <div id="contractModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 1180px;">
+      <div class="modal-header">
+        <h3 id="contractModalTitle">ხელშეკრულების შექმნა</h3>
+        <button type="button" class="modal-close" data-close-modal="contractModal" aria-label="დახურვა">&times;</button>
+      </div>
+
+      <div class="modal-body" style="gap: 18px;">
+        <div id="contractFormError" class="error-banner hidden"></div>
+        <input type="hidden" id="cEditId" />
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="cType">ხელშეკრულების ტიპი *</label>
+            <select id="cType" class="form-control" style="font-weight: 700;">
+              <option value="lease">ბინის ქირავნობა</option>
+              <option value="commission">საკომისიო ხელშეკრულება</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cLang">დოკუმენტის ენა *</label>
+            <select id="cLang" class="form-control" style="font-weight: 700;">
+              <option value="ka">ქართული</option>
+              <option value="en">English</option>
+              <option value="bilingual">ორენოვანი (KA / EN)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cDate">თარიღი</label>
+            <input type="date" id="cDate" class="form-control" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="cCity">ქალაქი</label>
+            <input type="text" id="cCity" class="form-control" value="Tbilisi" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="cAddress">მისამართი / ობიექტი *</label>
+            <input type="text" id="cAddress" class="form-control" placeholder="მაგ: საბურთალო, პეკინის გამზ. 14" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <div style="font-weight: 800; color: var(--navy); font-size: 13px;">მესაკუთრე (Landlord)</div>
+          <div style="font-weight: 800; color: var(--navy); font-size: 13px;">დამქირავებელი / კლიენტი (Tenant / Client)</div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label for="cLName">სახელი და გვარი *</label><input type="text" id="cLName" class="form-control" /></div>
+          <div class="form-group"><label for="cLId">პირადი ნომერი / პასპორტი</label><input type="text" id="cLId" class="form-control" /></div>
+          <div class="form-group"><label for="cLPhone">ტელეფონი</label><input type="text" id="cLPhone" class="form-control tabular" /></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label for="cTName">სახელი და გვარი</label><input type="text" id="cTName" class="form-control" /></div>
+          <div class="form-group"><label for="cTId">პირადი ნომერი / პასპორტი</label><input type="text" id="cTId" class="form-control" /></div>
+          <div class="form-group"><label for="cTPhone">ტელეფონი</label><input type="text" id="cTPhone" class="form-control tabular" /></div>
+        </div>
+
+        <div class="grid-3" style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="form-group">
+            <label for="cCadastre">კადასტრული კოდი (არასავალდებულო)</label>
+            <input type="text" id="cCadastre" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="cRent">ყოველთვიური ქირა / თანხა</label>
+            <div class="price-input-group">
+              <input type="number" id="cRent" class="form-control tabular" min="0" step="any" />
+              <select id="cCurrency" class="form-control"><option value="₾">₾</option><option value="$">$</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cDeposit">დეპოზიტი</label>
+            <input type="number" id="cDeposit" class="form-control tabular" min="0" step="any" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="cPayDay">გადახდის დღე (1-31)</label>
+            <input type="number" id="cPayDay" class="form-control tabular" min="1" max="31" />
+          </div>
+          <div class="form-group">
+            <label for="cTerm">ვადა (მაგ: 6 თვე / 12 თვე)</label>
+            <input type="text" id="cTerm" class="form-control" placeholder="12 months" />
+          </div>
+          <div class="form-group">
+            <label for="cRep">საuret</label>
+            <input type="text" id="cRep" class="form-control" placeholder="GRAND ESTATE" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cTerms">დამატებითი პირობები / შენიშვნები</label>
+          <textarea id="cTerms" class="form-control" rows="3" placeholder="ცხოველები, კომუნალური ხარჯები"></textarea>
+        </div>
+
+        <!-- Live preview + signature pads -->
+        <div style="border-top: 2px solid var(--gold); padding-top: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <span style="font-weight: 800; color: var(--navy); font-size: 14px;">PRÉVIEW / დოკუმ</span>
+            <span id="contractLiveNo" style="font-size: 12px; font-weight: 700; color: var(--gold-dark);"></span>
+          </div>
+          <div id="contractPreview" style="background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; max-height: 420px; overflow-y: auto;"></div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px;" id="sigPadsWrap">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px;">მესაკუთრის ხელმოწერა</div>
+              <canvas id="sigLandlord" width="400" height="140" style="width: 100%; border: 1px dashed var(--border); border-radius: 8px; background: var(--cream); touch-action: none;"></canvas>
+              <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 6px; padding: 7px; font-size: 12px;" data-clear-sig="sigLandlord">გასუფთავება</button>
+            </div>
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px;">დამქირავებლის ხელმოწერა</div>
+              <canvas id="sigTenant" width="400" height="140" style="width: 100%; border: 1px dashed var(--border); border-radius: 8px; background: var(--cream); touch-action: none;"></canvas>
+              <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 6px; padding: 7px; font-size: 12px;" data-clear-sig="sigTenant">გასუფთავება</button>
+            </div>
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px;">სააგენტოს წარმომადგენლის ხელმოწერა</div>
+              <canvas id="sigAgency" width="400" height="140" style="width: 100%; border: 1px dashed var(--border); border-radius: 8px; background: var(--cream); touch-action: none;"></canvas>
+              <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 6px; padding: 7px; font-size: 12px;" data-clear-sig="sigAgency">გასუფთავება</button>
+            </div>
+          </div>
+
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--text-main);">
+            <input type="checkbox" id="cConsent" style="width: 16px; height: 16px;" />
+            <span>ვადასტურებ, რომ ვეთანხმები ხელშეკრულების პირობებს და ვაწერ ხელს ელექტრონულად / I agree to the terms and sign electronically</span>
+          </label>
+        </div>
+
+        <div class="modal-footer" style="flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" data-close-modal="contractModal">დახურვა</button>
+          <button type="button" id="saveContractDraftBtn" class="btn btn-outline">მონახაზის შენახვა</button>
+          <button type="button" id="signContractBtn" class="btn btn-gold">✍ ხელმოწერა და შენახვა</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (INSTANT SYNCHRONOUS LOCALSTORAGE ENGINE)
+       ===================================================================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

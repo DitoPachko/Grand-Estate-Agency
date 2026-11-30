@@ -1,0 +1,14 @@
+{
+  "name": "grand-estate-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Grand Estate internal CRM - flats registry with role-based access",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
